@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OnlyUs ❤️</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#160d18,#32182c);
+ color:white;
+ min-height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:20px;
+}
+.card{
+ width:100%;
+ max-width:420px;
+ background:#251a29;
+ padding:30px 22px;
+ border-radius:24px;
+ text-align:center;
+ box-shadow:0 10px 40px #0008;
+}
+.heart{font-size:48px}
+h1{font-size:34px;margin:10px}
+p{color:#d6bdcf}
+input,button{
+ width:100%;
+ padding:15px;
+ border:0;
+ border-radius:12px;
+ margin-top:12px;
+ font-size:16px;
+}
+input{background:#f7edf5;color:#222}
+button{
+ background:#d64c88;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:active{transform:scale(.98)}
+#chat{display:none}
+#messages{
+ height:300px;
+ overflow-y:auto;
+ text-align:left;
+ background:#190f1d;
+ border-radius:12px;
+ padding:12px;
+ margin-top:15px;
+}
+.message{
+ background:#56334f;
+ padding:10px;
+ border-radius:12px;
+ margin:8px 0;
+ overflow-wrap:anywhere;
+}
+.small{font-size:12px;color:#d6bdcf}
+</style>
+</head>
+<body>
+<div class="card">
+<div class="heart">❤️</div>
+<h1>OnlyUs</h1>
+<p>A little world, just for us.</p><div id="login">
+<input id="name" placeholder="Your name">
+<input id="room" placeholder="Secret room code">
+<button onclick="enterChat()">Enter Our World ❤️</button>
+<p class="small">A private space for two.</p>
+</div><div id="chat">
+<h2 id="welcome"></h2>
+<div id="messages"></div>
+<input id="msg" placeholder="Write a message...">
+<button onclick="sendMessage()">Send ❤️</button>
+<button onclick="leaveChat()" style="background:#68475f">Leave chat</button>
+</div>
+</div><script>
+function enterChat(){
+ const name=document.getElementById('name').value.trim();
+ const room=document.getElementById('room').value.trim();
+ if(!name||!room){alert('Enter your name and room code');return;}
+ sessionStorage.setItem('onlyusName',name);
+ sessionStorage.setItem('onlyusRoom',room);
+ document.getElementById('login').style.display='none';
+ document.getElementById('chat').style.display='block';
+ document.getElementById('welcome').textContent='Welcome, '+name+' ❤️';
+}
+function sendMessage(){
+ const box=document.getElementById('msg');
+ const value=box.value.trim();
+ if(!value)return;
+ const item=document.createElement('div');
+ item.className='message';
+ item.textContent=sessionStorage.getItem('onlyusName')+': '+value;
+ document.getElementById('messages').appendChild(item);
+ box.value='';
+}
+function leaveChat(){sessionStorage.clear();location.reload();}
+</script></body>
+</html>
