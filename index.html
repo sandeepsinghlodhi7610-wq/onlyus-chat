@@ -1,265 +1,55 @@
-
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OnlyUs</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f4f0ff;
-      color: #29243a;
-    }
-    .container {
-      max-width: 500px;
-      margin: 30px auto;
-      padding: 18px;
-    }
-    h1 { text-align: center; color: #7651c9; }
-    .card {
-      background: white;
-      padding: 18px;
-      border-radius: 16px;
-      box-shadow: 0 3px 15px #0001;
-    }
-    input, button {
-      width: 100%;
-      padding: 13px;
-      margin: 7px 0;
-      border-radius: 9px;
-      font-size: 16px;
-    }
-    input {
-      border: 1px solid #ccc;
-    }
-    button {
-      border: 0;
-      background: #7651c9;
-      color: white;
-      font-weight: bold;
-    }
-    #messages {
-      height: 350px;
-      overflow-y: auto;
-      background: #f8f6ff;
-      border-radius: 10px;
-      padding: 10px;
-      margin: 12px 0;
-    }
-    .message {
-      background: #e9e0ff;
-      padding: 10px;
-      border-radius: 10px;
-      margin: 8px 0;
-      overflow-wrap: anywhere;
-    }
-    .message small { color: #625879; }
-    #chatBox { display: none; }
-    #status {
-      text-align: center;
-      font-size: 13px;
-      color: #655a78;
-      margin: 10px;
-    }
-    #uid {
-      font-size: 11px;
-      overflow-wrap: anywhere;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OnlyUs Setup</title>
 </head>
-<body>
-  <div class="container">
-    <h1>OnlyUs ❤️</h1>
-    <p style="text-align:center">Just You & Me</p>
+<body style="background:#101827;color:white;font-family:Arial;text-align:center;padding:30px">
+<h1>OnlyUs ❤️</h1>
+<h3>Device Setup</h3>
+<p id="status">Connecting to Firebase...</p>
+<p id="uid" style="word-break:break-all"></p>
+<button id="copy" style="padding:12px">Copy UID</button>
 
-    <div class="card" id="loginBox">
-      <h3>Welcome to OnlyUs</h3>
-      <input id="name" placeholder="अपना नाम लिखें">
-      <input id="secret" type="password" placeholder="Secret Code">
-      <button id="loginBtn">Enter Chat</button>
-    </div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getAuth,
+  signInAnonymously,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-    <div id="chatBox" class="card">
-      <h3 id="welcome"></h3>
-      <p>Your UID: <span id="uid"></span></p>
-      <button id="copyUid" type="button">Copy My UID</button>
-      <div id="messages"></div>
-      <input id="messageInput" placeholder="अपना मैसेज लिखें">
-      <button id="sendBtn">Send ❤️</button>
-      <button id="logoutBtn" type="button">Logout</button>
-    </div>
+const firebaseConfig = {
+  apiKey: "AIzaSyD0xNq8t84iDIj1mF7fQVGWyd2UJt15DUI",
+  authDomain: "onlyus-31f2c.firebaseapp.com",
+  databaseURL: "https://onlyus-31f2c-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "onlyus-31f2c",
+  storageBucket: "https://onlyus-31f2c.firebasestorage.app",
+  messagingSenderId: "519898387837",
+  appId: "1:519898387837:web:7992e35a09694cfa836814"
+};
 
-    <p id="status">Connecting...</p>
-  </div>
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
 
-  <script type="module">
-    import { initializeApp } from
-      "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+onAuthStateChanged(auth, user => {
+  if (user) {
+    document.getElementById("status").textContent =
+      "Connected successfully!";
+    document.getElementById("uid").textContent = user.uid;
+  }
+});
 
-    import {
-      getAuth,
-      signInAnonymously,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+signInAnonymously(auth).catch(error => {
+  document.getElementById("status").textContent =
+    "Error: " + error.message;
+});
 
-    import {
-      getDatabase,
-      ref,
-      push,
-      set,
-      onValue,
-      query,
-      orderByChild,
-      limitToLast,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyD0xNq8t84iDIj1mF7fQVGWyd2UJt15DUI",
-      authDomain: "onlyus-31f2c.firebaseapp.com",
-      databaseURL: "https://onlyus-31f2c-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "onlyus-31f2c",
-      storageBucket: "onlyus-31f2c.firebasestorage.app",
-      messagingSenderId: "519898387837",
-      appId: "1:519898387837:web:7992e35a09694cfa836814",
-      measurementId: "G-CL5XMK4YK1"
-    };
-
-    // अपना Secret Code यहाँ बदलें
-    const ACCESS_CODE = "shibu@3124@";
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getDatabase(app);
-
-    const loginBox = document.getElementById("loginBox");
-    const chatBox = document.getElementById("chatBox");
-    const statusText = document.getElementById("status");
-    const messagesBox = document.getElementById("messages");
-
-    let currentUser = null;
-    let currentName = "";
-
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        currentUser = user;
-        statusText.textContent = "Firebase connected";
-      } else {
-        try {
-          await signInAnonymously(auth);
-        } catch (error) {
-          statusText.textContent = "Connection error: " + error.message;
-        }
-      }
-    });
-
-    document.getElementById("loginBtn").addEventListener("click", () => {
-      const name = document.getElementById("name").value.trim();
-      const code = document.getElementById("secret").value;
-
-      if (!name || !code) {
-        alert("अपना नाम और Secret Code लिखें");
-        return;
-      }
-
-      if (code !== ACCESS_CODE) {
-        alert("Secret Code गलत है");
-        return;
-      }
-
-      if (!currentUser) {
-        alert("कृपया Firebase connection का इंतज़ार करें");
-        return;
-      }
-
-      currentName = name;
-      document.getElementById("welcome").textContent = "Hello, " + name + " ❤️";
-      document.getElementById("uid").textContent = currentUser.uid;
-
-      loginBox.style.display = "none";
-      chatBox.style.display = "block";
-
-      loadMessages();
-    });
-
-    function loadMessages() {
-      const messagesRef = query(
-        ref(db, "onlyus/messages"),
-        orderByChild("createdAt"),
-        limitToLast(100)
-      );
-
-      onValue(messagesRef, (snapshot) => {
-        messagesBox.innerHTML = "";
-
-        snapshot.forEach((child) => {
-          const msg = child.val();
-          const item = document.createElement("div");
-          item.className = "message";
-
-          const sender = document.createElement("strong");
-          sender.textContent = msg.name || "Unknown";
-
-          const text = document.createElement("div");
-          text.textContent = msg.text || "";
-
-          item.appendChild(sender);
-          item.appendChild(document.createElement("br"));
-          item.appendChild(text);
-          messagesBox.appendChild(item);
-        });
-
-        messagesBox.scrollTop = messagesBox.scrollHeight;
-      }, (error) => {
-        statusText.textContent = "Database error: " + error.message;
-      });
-    }
-
-    async function sendMessage() {
-      const input = document.getElementById("messageInput");
-      const message = input.value.trim();
-
-      if (!message || !currentUser) return;
-
-      try {
-        const newMessage = push(ref(db, "onlyus/messages"));
-
-        await set(newMessage, {
-          uid: currentUser.uid,
-          name: currentName,
-          text: message,
-          createdAt: serverTimestamp()
-        });
-
-        input.value = "";
-      } catch (error) {
-        alert("Message नहीं भेजा गया: " + error.message);
-      }
-    }
-
-    document.getElementById("sendBtn").addEventListener("click", sendMessage);
-
-    document.getElementById("messageInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendMessage();
-    });
-
-    document.getElementById("copyUid").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(currentUser.uid);
-        alert("UID copied!");
-      } catch {
-        alert("UID को दबाकर Copy करें");
-      }
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      chatBox.style.display = "none";
-      loginBox.style.display = "block";
-      document.getElementById("secret").value = "";
-    });
-  </script>
+document.getElementById("copy").onclick = () => {
+  const uid = document.getElementById("uid").textContent;
+  if (uid) navigator.clipboard.writeText(uid);
+};
+</script>
 </body>
 </html>
