@@ -9,7 +9,7 @@ export default async (req) => {
 
     const { code, profile } = await req.json();
 
-    if (!process.env.SEVRINA_SECRET || code !== process.env.SEVRINA_SECRET) {
+    if (!process.env.SEV143 || code !== process.env.SEV143) {
       return Response.json({ error: "Wrong Secret Code" }, { status: 401 });
     }
 
