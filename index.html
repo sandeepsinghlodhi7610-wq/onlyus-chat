@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OnlyUs ❤️</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101827;color:white;font-family:Arial}
@@ -25,58 +27,125 @@ padding-bottom:20px;
 input{min-width:0;flex:1;padding:13px;border:0;border-radius:20px;font-size:16px}
 button{border:0;border-radius:20px;padding:0 18px;background:#ff6f98;color:white;font-weight:bold}
 #sendbox{
-  position:fixed;
-  left:0;
-  right:0;
-  bottom:70px;
-  z-index:9999;
-  box-sizing:border-box;
+position:fixed;
+left:0;
+right:0;
+bottom:70px;
+z-index:9999;
+box-sizing:border-box;
 }
-#message{
-  min-width:0;
-  flex:1;
+#message{min-width:0;flex:1}
+#send{flex-shrink:0}
+
+/* Secret Lock */
+#lockScreen{
+position:fixed;
+inset:0;
+background:#101827;
+z-index:999999;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+padding:20px;
 }
-#send{
-  flex-shrink:0;
+#lockScreen h2{
+font-size:27px;
+margin-bottom:25px;
+}
+#secretInput{
+width:100%;
+max-width:280px;
+padding:15px;
+border-radius:20px;
+border:1px solid #ff7b9c;
+background:#182438;
+color:white;
+text-align:center;
+font-size:18px;
+}
+#unlockBtn{
+padding:13px 30px;
+margin-top:18px;
+border-radius:20px;
+background:#ff6f98;
+color:white;
+font-weight:bold;
+}
+#lockMsg{
+color:#ff7b9c;
+margin-top:12px;
 }
 </style>
 </head>
+
 <body>
+
+<!-- SECRET CODE SCREEN -->
+<div id="lockScreen">
+<h2>🔐 OnlyUs ❤️</h2>
+<input type="password" id="secretInput" placeholder="Enter Secret Code">
+<button id="unlockBtn" onclick="unlockChat()">Open Chat</button>
+<p id="lockMsg"></p>
+</div>
+
 <header>
 <h2>OnlyUs ❤️</h2>
 <div>Shiv & S</div>
 </header>
+
 <div id="status">Connecting...</div>
 <div id="chat"></div>
+
 <div id="sendbox">
 <input id="message" placeholder="Write a message..." autocomplete="off">
 <button id="send">Send</button>
 </div>
 
+<script>
+function unlockChat(){
+const code=document.getElementById("secretInput").value;
+
+if(code==="SEV-143"){
+document.getElementById("lockScreen").style.display="none";
+}else{
+document.getElementById("lockMsg").innerText="Wrong Secret Code!";
+}
+}
+
+document.getElementById("secretInput").addEventListener("keydown",function(e){
+if(e.key==="Enter") unlockChat();
+});
+</script>
+
 <script type="module">
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
 import {
- getAuth, signInAnonymously, onAuthStateChanged
+getAuth, signInAnonymously, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
 import {
- getDatabase, ref, push, set, onValue
+getDatabase, ref, push, set, onValue
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
 import {
- getMessaging,
- getToken,
- onMessage
+getMessaging,
+getToken
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
+
 const firebaseConfig = {
- apiKey: "AIzaSyD0xNq8t84iDIj1mF7fQVGWyd2UJt15DUI",
- authDomain: "onlyus-31f2c.firebaseapp.com",
- databaseURL: "https://onlyus-31f2c-default-rtdb.asia-southeast1.firebasedatabase.app",
- projectId: "onlyus-31f2c",
- storageBucket: "onlyus-31f2c.firebasestorage.app",
- messagingSenderId: "519898387837",
- appId: "1:519898387837:web:7992e35a09694cfa836814"
+apiKey: "AIzaSyD0xNq8t84iDIj1mF7fQVGWyd2UJt15DUI",
+authDomain: "onlyus-31f2c.firebaseapp.com",
+databaseURL: "https://onlyus-31f2c-default-rtdb.asia-southeast1.firebasedatabase.app",
+projectId: "onlyus-31f2c",
+storageBucket: "onlyus-31f2c.firebasestorage.app",
+messagingSenderId: "519898387837",
+appId: "1:519898387837:web:7992e35a09694cfa836814"
 };
 
-// Dono ki asli Chrome UID yahan daalo
+// Dono ki asli Chrome UID
 const shivUid = "qiMrrLR6YrZgZRcM4AFMqMSUrXB3";
 const sUid = "ZfuGi4TLlQhKMAQROEZzgp5acyA2";
 
@@ -84,135 +153,150 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 const messaging = getMessaging(app);
-  async function enableNotifications(user) {
-  if (user.uid !== shivUid) return;
 
-  try {
-    if (!("Notification" in window)) return;
+async function enableNotifications(user) {
+if (user.uid !== shivUid) return;
 
-    const permission = await Notification.requestPermission();
+try {
+if (!("Notification" in window)) return;
 
-    if (permission !== "granted") return;
+const permission = await Notification.requestPermission();
 
-    const registration = await navigator.serviceWorker.register(
-      "/firebase-messaging-sw.js"
-    );
+if (permission !== "granted") return;
 
-    const token = await getToken(messaging, {
-      vapidKey: "BE87Jm6aZAsvBcq98wMHQ1RaOE6HVL5PATlV6Nlyl_1majsUaOgt0paFtVx3h2FQIvtOd4bKquJtoXlwGVzQHMA",
-      serviceWorkerRegistration: registration
-    });
+const registration = await navigator.serviceWorker.register(
+"/firebase-messaging-sw.js"
+);
 
-    if (token) {
-      await set(ref(db, "notificationTokens/" + shivUid), {
-        token: token,
-        updatedAt: Date.now()
-      });
-      console.log("Notification enabled");
-    }
+const token = await getToken(messaging, {
+vapidKey: "BE87Jm6aZAsvBcq98wMHQ1RaOE6HVL5PATlV6Nlyl_1majsUaOgt0paFtVx3h2FQIvtOd4bKquJtoXlwGVzQHMA",
+serviceWorkerRegistration: registration
+});
 
-  } catch (error) {
-    console.error("Notification error:", error);
-  }
-  }
+if (token) {
+await set(ref(db, "notificationTokens/" + shivUid), {
+token: token,
+updatedAt: Date.now()
+});
+console.log("Notification enabled");
+}
+
+} catch (error) {
+console.error("Notification error:", error);
+}
+}
+
 const status = document.getElementById("status");
 const chat = document.getElementById("chat");
 const input = document.getElementById("message");
 const send = document.getElementById("send");
 
 let currentUser = null;
-  const localExitKey = "onlyus_last_exit";
+const localExitKey = "onlyus_last_exit";
 
 window.addEventListener("pagehide", () => {
-  localStorage.setItem(localExitKey, Date.now());
-  chat.innerHTML = "";
+localStorage.setItem(localExitKey, Date.now());
+chat.innerHTML = "";
 });
 
 function listenMessages(){
- const messagesRef = ref(db,"onlyus/messages");
+const messagesRef = ref(db,"onlyus/messages");
 
- onValue(messagesRef, snapshot => {
-   chat.innerHTML = "";
+onValue(messagesRef, snapshot => {
+chat.innerHTML = "";
 
-   const messages = [];
-   snapshot.forEach(child => {
-     messages.push({id:child.key,...child.val()});
-   });
+const messages = [];
 
-   messages.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+snapshot.forEach(child => {
+messages.push({id:child.key,...child.val()});
+});
 
-   const lastExit = Number(localStorage.getItem(localExitKey) || 0);
+messages.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+
+const lastExit = Number(localStorage.getItem(localExitKey) || 0);
 
 messages.filter(msg => (msg.createdAt || 0) > lastExit).forEach(msg => {
-     const div = document.createElement("div");
-     div.className = "msg " +
-       (msg.fromUid === currentUser.uid ? "mine":"theirs");
+const div = document.createElement("div");
 
-     const name = document.createElement("div");
-     name.className = "name";
-     name.textContent = msg.fromName;
+div.className = "msg " +
+(msg.fromUid === currentUser.uid ? "mine":"theirs");
 
-     const text = document.createElement("div");
-     text.textContent = msg.text;
+const name = document.createElement("div");
+name.className = "name";
+name.textContent = msg.fromName;
 
-     div.append(name,text);
-     chat.appendChild(div);
-   });
+const text = document.createElement("div");
+text.textContent = msg.text;
 
-   chat.scrollTop = chat.scrollHeight;
- }, error => {
-   status.textContent = "Chat error: " + error.message;
- });
+div.append(name,text);
+chat.appendChild(div);
+});
+
+chat.scrollTop = chat.scrollHeight;
+
+}, error => {
+status.textContent = "Chat error: " + error.message;
+});
 }
 
 async function sendMessage(){
- const text = input.value.trim();
- if(!text || !currentUser) return;
+const text = input.value.trim();
+if(!text || !currentUser) return;
 
- const toUid = currentUser.uid === shivUid ? sUid : shivUid;
- const fromName = currentUser.uid === shivUid ? "Shiv" : "S";
+const toUid = currentUser.uid === shivUid ? sUid : shivUid;
+const fromName = currentUser.uid === shivUid ? "Shiv" : "S";
 
- try{
-   const newMessage = push(ref(db,"onlyus/messages"));
-   await set(newMessage,{
-     fromUid:currentUser.uid,
-     toUid:toUid,
-     fromName:fromName,
-     text:text,
-     createdAt:Date.now()
-   });
-   input.value="";
- }catch(error){
-   status.textContent="Send failed: "+error.message;
- }
+try{
+const newMessage = push(ref(db,"onlyus/messages"));
+
+await set(newMessage,{
+fromUid:currentUser.uid,
+toUid:toUid,
+fromName:fromName,
+text:text,
+createdAt:Date.now()
+});
+
+input.value="";
+
+}catch(error){
+status.textContent="Send failed: "+error.message;
+}
 }
 
 send.addEventListener("click",sendMessage);
+
 input.addEventListener("keydown",e=>{
- if(e.key==="Enter") sendMessage();
+if(e.key==="Enter") sendMessage();
 });
 
 onAuthStateChanged(auth,user=>{
- if(user){
-   if(user.uid !== shivUid && user.uid !== sUid){
-     status.textContent="Access denied";
-     send.disabled=true;
-     input.disabled=true;
-     return;
-   }
+if(user){
 
-   currentUser=user;
-   if(user.uid === shivUid){
-  enableNotifications(user);
-   }
-   status.textContent="Connected ❤️";
-   listenMessages();
- }
+if(user.uid !== shivUid && user.uid !== sUid){
+status.textContent="Access denied";
+send.disabled=true;
+input.disabled=true;
+return;
+}
+
+currentUser=user;
+
+if(user.uid === shivUid){
+enableNotifications(user);
+}
+
+status.textContent="Connected ❤️";
+listenMessages();
+
+}
 });
 
 signInAnonymously(auth).catch(error=>{
- status.textContent="Login error: "+error.message;
+status.textContent="Login error: "+error.message;
 });
+
 </script>
+
 </body>
 </html>
